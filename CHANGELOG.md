@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-03
+
+### Added
+
+- Added a structured configuration view with provider authentication status, saved models, and separate sections for the custom endpoint and default prompt.
+
+### Changed
+
+- Updated the default models to GPT-6.2 Sol for OpenAI (API key and ChatGPT), Claude Haiku 5.5 for Anthropic, and DeepSeek V4.1 Flash for Fireworks.
+- Adjusted reasoning settings to leave more of the output budget for commit messages.
+- Updated the AI SDK, Commitlint, Ora, and ESLint, and upgraded pnpm to 12.26.0.
+
 ## [0.17.2] - 2026-11-17
 
 ### Added
