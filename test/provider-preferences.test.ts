@@ -280,7 +280,7 @@ test("config flags persist settings, inspect without secrets, and clear individu
   await command.action({ show: true });
   assert.equal(capture.exitCode(), 0);
   assert.match(capture.text(), /Default provider: custom/);
-  assert.match(capture.text(), /model=llama3.2 \(saved\)/);
+  assert.match(capture.text(), /Model: +llama3\.2 \(saved\)/);
   assert.match(capture.text(), /Chat Completions/);
   assert.match(capture.text(), /ChatGPT OAuth/);
   assert.doesNotMatch(capture.text(), /secret-/);
@@ -315,13 +315,15 @@ test("config show reads the store twice and observes later writes and auth chang
   assert.equal(capture.exitCode(), 0, capture.text());
   assert.equal(reads, 2, "one prompt read and one provider snapshot read");
   assert.match(capture.text(), /Default provider: automatic selection/);
-  assert.match(
-    capture.text(),
-    /custom: model=not configured \(required\); authentication=none/,
-  );
+  assert.match(capture.text(), /^ +openai +Not set +\S+/m);
+  assert.match(capture.text(), /Models are built-in unless marked \(saved\)/);
+  assert.match(capture.text(), /Endpoint: +Not configured/);
+  assert.match(capture.text(), /Model: +Not set \(required\)/);
+  assert.match(capture.text(), /Authentication: None \(optional\)/);
 
   config.setDefaultProvider("custom");
   config.setPrompt("Fresh instructions");
+  config.setModel("anthropic", "saved-claude");
   config.setModel("custom", "fresh-model");
   config.setCustomBaseURL("http://localhost:1234/v1");
   config.setKey("custom", "secret-custom");
@@ -336,14 +338,13 @@ test("config show reads the store twice and observes later writes and auth chang
   assert.equal(reads, 2);
   assert.match(capture.text(), /Default provider: custom/);
   assert.match(capture.text(), /Fresh instructions/);
+  assert.match(capture.text(), /Model: +fresh-model \(saved\)/);
+  assert.match(capture.text(), /Authentication: API key/);
+  assert.match(capture.text(), /Endpoint: +http:\/\/localhost:1234\/v1/);
+  assert.match(capture.text(), /^ +openai +ChatGPT OAuth +gpt-6\.2-sol$/m);
   assert.match(
     capture.text(),
-    /custom: model=fresh-model \(saved\); authentication=API key configured/,
-  );
-  assert.match(capture.text(), /Endpoint: http:\/\/localhost:1234\/v1/);
-  assert.match(
-    capture.text(),
-    /openai: model=gpt-6\.2-sol \(built-in\); authentication=ChatGPT OAuth/,
+    /^ +anthropic +Not set +saved-claude \(saved\)$/m,
   );
 
   config.setOpenAIAuthMode("api-key");
@@ -352,9 +353,7 @@ test("config show reads the store twice and observes later writes and auth chang
   assert.equal(reads, 2);
   assert.match(
     capture.text(),
-    new RegExp(
-      `openai: model=${defaultModels.openai} \\(built-in\\); authentication=API key configured`,
-    ),
+    new RegExp(`^ +openai +API key +${defaultModels.openai}$`, "m"),
   );
   assert.doesNotMatch(capture.text(), /secret-/);
 });

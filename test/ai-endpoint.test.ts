@@ -1069,7 +1069,8 @@ test("CLI saves and inspects local settings, generates with keyless server, and 
   ]);
   const shown = await run(["config", "--show"]);
   assert.match(shown.stdout, /Default provider: custom/);
-  assert.match(shown.stdout, /model=saved-local/);
+  assert.match(shown.stdout, /Model: +saved-local \(saved\)/);
+  assert.match(shown.stdout, /Authentication: None \(optional\)/);
   for (const prefix of [[], ["generate"]]) {
     const generated = await run([
       ...prefix,

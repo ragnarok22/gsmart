@@ -10,7 +10,10 @@ import {
   validateBaseURL,
   resolveModel,
 } from "../utils/providers";
-import { usesOpenAIOAuth } from "../utils/provider-config";
+import {
+  isProviderConfigured,
+  usesOpenAIOAuth,
+} from "../utils/provider-config";
 import { configureCustomEndpoint } from "../utils/custom-endpoint";
 import { setPrompt, getPrompt, clearPrompt } from "../utils/prompt-config";
 import { loadEffectiveConventions } from "../utils/repository-config";
@@ -210,36 +213,57 @@ const defaultDeps: ConfigCommandDeps = {
   },
 };
 
-const displayProviderConfig = (deps: ConfigCommandDeps) => {
-  const store = deps.config.getProviderSnapshot?.() ?? deps.config;
-  deps.log(
-    `Default provider: ${store.getDefaultProvider() ?? "automatic selection"}`,
-  );
-  for (const provider of providers) {
-    const saved = store.getModel(provider.value);
-    const oauth = provider.value === "openai" && usesOpenAIOAuth(store);
-    const model =
-      saved ||
-      (provider.value === "custom"
-        ? "not configured"
-        : resolveModel(provider.value, undefined, undefined, oauth));
-    const authentication =
-      provider.value === "custom"
-        ? store.getKey("custom")
-          ? "API key configured"
-          : "none"
-        : oauth
-          ? "ChatGPT OAuth"
-          : store.getKey(provider.value)
-            ? "API key configured"
-            : "not configured";
-    deps.log(
-      `${provider.value}: model=${model} (${saved ? "saved" : provider.value === "custom" ? "required" : "built-in"}); authentication=${authentication}`,
+const displayConfig = ({ config, log, promptConfig }: ConfigCommandDeps) => {
+  const store = config.getProviderSnapshot?.() ?? config;
+  const defaultProvider = store.getDefaultProvider();
+  const savedPrompt = promptConfig.getPrompt();
+  const providerWidth = 13;
+  const authWidth = 15;
+  const savedLabel = chalk.dim("(saved)");
+
+  log(chalk.bold("Configuration"));
+  log(`  Default provider: ${defaultProvider ?? "automatic selection"}`);
+
+  log(`\n${chalk.bold("Hosted providers")}`);
+  const providerColumn = "Provider".padEnd(providerWidth);
+  const authColumn = "Auth".padEnd(authWidth);
+  log(chalk.bold(`  ${providerColumn}${authColumn}Model`));
+  for (const { value } of providers) {
+    if (value === "custom") continue;
+
+    const saved = store.getModel(value);
+    const oauth = value === "openai" && usesOpenAIOAuth(store);
+    const configured = isProviderConfigured(value, store);
+    const method = oauth ? "ChatGPT OAuth" : "API key";
+    const status = configured ? method : oauth ? "OAuth missing" : "Not set";
+    const style = configured ? chalk.green : oauth ? chalk.yellow : chalk.gray;
+    const model = saved
+      ? `${saved} ${savedLabel}`
+      : resolveModel(value, undefined, undefined, oauth);
+    log(
+      `  ${value.padEnd(providerWidth)}${style(status.padEnd(authWidth))}${model}`,
     );
-    if (provider.value === "custom")
-      deps.log(
-        `  Endpoint: ${store.getCustomBaseURL() || "not configured"}; API: Chat Completions`,
-      );
+  }
+  log(chalk.dim("  Models are built-in unless marked (saved)."));
+
+  const endpoint = store.getCustomBaseURL();
+  const customModel = store.getModel("custom");
+  const customAuth = store.getKey("custom")?.trim()
+    ? chalk.green("API key")
+    : chalk.gray("None (optional)");
+  log(`\n${chalk.bold("Custom endpoint")} ${chalk.dim("(Chat Completions)")}`);
+  log(`  Endpoint:       ${endpoint || chalk.gray("Not configured")}`);
+  log(
+    `  Model:          ${customModel ? `${customModel} ${savedLabel}` : chalk.gray("Not set (required)")}`,
+  );
+  log(`  Authentication: ${customAuth}`);
+
+  const promptLabel = chalk.bold("Default prompt:");
+  if (savedPrompt) {
+    log(`\n${promptLabel}`);
+    log(savedPrompt);
+  } else {
+    log(`\n${promptLabel} ${chalk.gray("Not configured")}`);
   }
 };
 
@@ -340,19 +364,6 @@ const updateProviderConfig = (
   return true;
 };
 
-const displayPrompt = (
-  savedPrompt: string,
-  log: typeof console.log,
-  prefix: string = "",
-) => {
-  if (savedPrompt) {
-    log(chalk.bold(`${prefix}Default prompt:`));
-    log(chalk.cyan(savedPrompt));
-  } else {
-    log(chalk.yellow(`${prefix}No default prompt configured.`));
-  }
-};
-
 const configAction = async (
   options: ConfigOptions = {},
   deps: ConfigCommandDeps = defaultDeps,
@@ -403,8 +414,7 @@ const configAction = async (
   }
 
   if (options.show) {
-    displayPrompt(deps.promptConfig.getPrompt(), deps.log);
-    displayProviderConfig(deps);
+    displayConfig(deps);
     return;
   }
   if (providerUpdated || hasPromptOptions) return;
@@ -491,8 +501,7 @@ const configAction = async (
       break;
     }
     case "show": {
-      displayPrompt(deps.promptConfig.getPrompt(), deps.log, "\n");
-      displayProviderConfig(deps);
+      displayConfig(deps);
       break;
     }
     case "clear": {

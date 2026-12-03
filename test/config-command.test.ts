@@ -35,9 +35,6 @@ const stripAnsi = (value: string) => {
   return result;
 };
 
-const normalizeConsoleEntries = (entries: string[]) =>
-  entries.map((entry) => stripAnsi(entry).replace(/^\n/, ""));
-
 const createSpinner = (events: { type: string; message?: string }[]) => {
   const spinner = {
     fail: (message?: string) => {
@@ -376,10 +373,7 @@ test("config flags match interactive equivalents", serial, async () => {
   assert.deepEqual(interactiveEvents, [
     { type: "succeed", message: "Default prompt cleared" },
   ]);
-  assert.deepEqual(
-    normalizeConsoleEntries(flagLogs),
-    normalizeConsoleEntries(interactiveLogs),
-  );
+  assert.deepEqual(flagLogs.map(stripAnsi), interactiveLogs.map(stripAnsi));
 });
 
 test("prompt-only updates display the final injected prompt state with --show", async () => {
@@ -408,7 +402,7 @@ test("prompt-only updates display the final injected prompt state with --show", 
   assert.doesNotMatch(logs.join("\n"), /Original instructions/);
   logs.length = 0;
   await command.action({ clearCustomPrompt: true, show: true });
-  assert.match(logs.join("\n"), /No default prompt configured/);
+  assert.match(stripAnsi(logs.join("\n")), /Default prompt: Not configured/);
   logs.length = 0;
   await command.action({ clearCustomPrompt: true, show: true });
   assert.match(logs.join("\n"), /Default provider:/);
@@ -436,12 +430,12 @@ test("show honors injected provider getters without a snapshot API", async () =>
     log: (...args: unknown[]) => logs.push(args.join(" ")),
   });
   await command.action({ show: true });
-  const text = logs.join("\n");
+  const text = stripAnsi(logs.join("\n"));
   assert.match(text, /Default provider: custom/);
   assert.match(text, /Injected instructions/);
-  assert.match(text, /model=injected-model \(saved\)/);
-  assert.match(text, /Endpoint: http:\/\/localhost:9876\/v1/);
-  assert.match(text, /ChatGPT OAuth/);
+  assert.match(text, /Model: +injected-model \(saved\)/);
+  assert.match(text, /Endpoint: +http:\/\/localhost:9876\/v1/);
+  assert.match(text, /^ +openai +OAuth missing +\S+/m);
   assert.doesNotMatch(text, /secret-/);
 });
 
