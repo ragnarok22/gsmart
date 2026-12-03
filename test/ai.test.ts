@@ -294,7 +294,7 @@ test("handles Error with empty message", async () => {
 
 test("each provider creates the correct model", async () => {
   const providerModels: Record<string, { model: string; baseURL?: string }> = {
-    openai: { model: "gpt-6-luna" },
+    openai: { model: "gpt-6.2-sol" },
     anthropic: { model: "claude-haiku-5-5" },
     google: { model: "gemini-3.5-flash-lite" },
     mistral: { model: "mistral-large-latest" },
@@ -431,7 +431,7 @@ test("OpenAI can authenticate with ChatGPT OAuth tokens", async () => {
     "ChatGPT-Account-ID": "account-id",
     originator: "gsmart_cli",
   });
-  assert.equal(capturedModelId, "gpt-6-luna");
+  assert.equal(capturedModelId, "gpt-6.2-sol");
   // Completed malformed candidates must reach the shared review validator so
   // users can edit them, just like completed non-streaming responses.
   for (response of ["", "   ", "```\nfeat: oauth\n```"])
@@ -770,7 +770,7 @@ test("changeProvider affects subsequent generateCommitMessage calls", async () =
 
   const builder = new AIBuilder("openai", "");
   await builder.generateCommitMessage("main", "diff");
-  assert.equal(capturedModelId, "gpt-6-luna");
+  assert.equal(capturedModelId, "gpt-6.2-sol");
 
   builder.changeProvider("google");
   await builder.generateCommitMessage("main", "diff");

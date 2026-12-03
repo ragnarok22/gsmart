@@ -342,7 +342,7 @@ gsmart config --provider anthropic --model claude-haiku-5-5
 gsmart config --show
 
 # One invocation; does not change the saved settings
-gsmart --provider openai --model gpt-6-luna --dry-run
+gsmart --provider openai --model gpt-6.2-sol --dry-run
 
 # Return to automatic provider selection or a built-in model
 gsmart config --clear-default-provider
@@ -671,12 +671,12 @@ Known exact provider/model pairs use a default total budget of **32,768**, below
 | --------- | ------------------------------------ | ------------ |
 | OpenAI    | `gpt-4o`, `gpt-4o-mini`              | 128,000      |
 | OpenAI    | `gpt-5-codex`                        | 400,000      |
-| OpenAI    | `gpt-6-luna`                         | 872,000      |
+| OpenAI    | `gpt-6.2-sol`, `gpt-6-luna`          | 872,000      |
 | Anthropic | `claude-haiku-4-5-20251001`          | 200,000      |
 | Anthropic | `claude-haiku-5-5`                   | 1,000,000    |
 | Google    | `gemini-2.5-flash`, `gemini-2.5-pro` | 1,048,576    |
 
-For `gpt-6-luna`, GSmart applies the Codex maximum to both OpenAI authentication modes.
+For `gpt-6.2-sol` and `gpt-6-luna`, GSmart applies the Codex maximum to both OpenAI authentication modes.
 
 All other IDs, including unlisted built-in defaults and **every custom endpoint**, use an **8,192** total fallback unless overridden. A local server may configure a smaller window than the model supports; set `--context-budget` to that effective limit.
 
@@ -762,8 +762,8 @@ When neither `--model` nor a saved model is set, the built-in fallbacks are:
 
 | Provider             | Model ID                                                |
 | -------------------- | ------------------------------------------------------- |
-| OpenAI API key       | `gpt-6-luna`                                            |
-| OpenAI ChatGPT OAuth | `gpt-6-luna`                                            |
+| OpenAI API key       | `gpt-6.2-sol`                                           |
+| OpenAI ChatGPT OAuth | `gpt-6.2-sol`                                           |
 | Anthropic            | `claude-haiku-5-5`                                      |
 | Google               | `gemini-3.5-flash-lite`                                 |
 | Mistral              | `mistral-large-latest`                                  |

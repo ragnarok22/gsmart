@@ -237,7 +237,7 @@ test("ChatGPT OAuth planning chooses the subscription model without an API key",
   });
   await app.command.action({ staged: true });
   assert.deepEqual(app.exitCodes, [0]);
-  assert.equal(selectedModel, "gpt-6-luna");
+  assert.equal(selectedModel, "gpt-6.2-sol");
   assert.equal(app.stdout.length, 1);
   assert.deepEqual(app.stderr, []);
 });

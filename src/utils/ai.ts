@@ -643,12 +643,13 @@ export class AIBuilder {
     const delayFn =
       options?.delayFn ??
       ((ms: number) => delay(ms, undefined, { signal: options?.abortSignal }));
-    // Leave room for the answer in our short output budget. Use low effort for
-    // Luna because the Codex model catalog does not offer "none".
-    const isLuna =
-      this.provider === "openai" && context.modelId === "gpt-6-luna";
+    // Leave room for the answer in our short output budget. These OpenAI
+    // models support low effort in both the public API and Codex.
+    const useLowOpenAIReasoning =
+      this.provider === "openai" &&
+      (context.modelId === "gpt-6.2-sol" || context.modelId === "gpt-6-luna");
     let reasoning: "low" | "none" | undefined;
-    if (isLuna) {
+    if (useLowOpenAIReasoning) {
       reasoning = "low";
     } else if (
       (this.provider === "anthropic" &&
@@ -661,7 +662,7 @@ export class AIBuilder {
     }
     const openaiOptions = {
       // The SDK otherwise requests a detailed reasoning summary with low effort.
-      ...(isLuna ? { reasoningSummary: null } : {}),
+      ...(useLowOpenAIReasoning ? { reasoningSummary: null } : {}),
       // Codex requires store:false and top-level instructions.
       ...(context.oauth ? { store: false, instructions: system } : {}),
     };
@@ -680,7 +681,7 @@ export class AIBuilder {
           prompt,
           maxOutputTokens: budget.output,
           reasoning,
-          ...(isLuna || context.oauth
+          ...(useLowOpenAIReasoning || context.oauth
             ? { providerOptions: { openai: openaiOptions } }
             : {}),
           // The retry loop below owns backoff and diagnostics for both APIs.

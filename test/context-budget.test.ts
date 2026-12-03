@@ -68,8 +68,9 @@ test("automatic model budgets enforce the cap while retaining model-specific fal
   );
 });
 
-test("Luna and Haiku use the known-model automatic budget", () => {
+test("Sol, Luna, and Haiku use the known-model automatic budget", () => {
   for (const [provider, model, window] of [
+    ["openai", "gpt-6.2-sol", 872_000],
     ["openai", "gpt-6-luna", 872_000],
     ["anthropic", "claude-haiku-5-5", 1_000_000],
   ] as const) {

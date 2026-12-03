@@ -23,7 +23,9 @@ const MODEL_WINDOWS: Partial<Record<Provider, Record<string, number>>> = {
     "gpt-4o": 128_000,
     "gpt-4o-mini": 128_000,
     "gpt-5-codex": 400_000,
-    "gpt-6-luna": 872_000, // Use the lower Codex maximum for both auth modes.
+    // Use the lower Codex maximum for both auth modes.
+    "gpt-6-luna": 872_000,
+    "gpt-6.2-sol": 872_000,
   },
   anthropic: {
     "claude-haiku-4-5-20251001": 200_000,

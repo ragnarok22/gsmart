@@ -104,7 +104,7 @@ test("models resolve explicit > saved > auth-aware built-in and custom has no fa
     );
     assert.equal(resolveModel(provider as Provider), fallback);
   }
-  assert.equal(resolveModel("openai", undefined, "", true), "gpt-6-luna");
+  assert.equal(resolveModel("openai", undefined, "", true), "gpt-6.2-sol");
   assert.equal(resolveModel("openai", "override", "saved", true), "override");
   assert.equal(resolveModel("custom", "local", "saved"), "local");
   assert.throws(() => resolveModel("custom"), /No model configured/);
@@ -251,7 +251,7 @@ test("legacy OAuth tokens remain usable without a key but do not override API-ke
   const oauth = mainRun();
   await oauth.command.action({ dryRun: true });
   assert.equal(oauth.exitCode(), 0, oauth.text());
-  assert.equal(oauth.requests[0].options?.model, "gpt-6-luna");
+  assert.equal(oauth.requests[0].options?.model, "gpt-6.2-sol");
 
   config.setKey("openai", "sk-api-key-123456789");
   const apiKey = mainRun();
@@ -343,7 +343,7 @@ test("config show reads the store twice and observes later writes and auth chang
   assert.match(capture.text(), /Endpoint: http:\/\/localhost:1234\/v1/);
   assert.match(
     capture.text(),
-    /openai: model=gpt-6-luna \(built-in\); authentication=ChatGPT OAuth/,
+    /openai: model=gpt-6\.2-sol \(built-in\); authentication=ChatGPT OAuth/,
   );
 
   config.setOpenAIAuthMode("api-key");

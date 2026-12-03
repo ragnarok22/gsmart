@@ -1,7 +1,7 @@
 import { IProvider, Provider } from "../definitions";
 
 export const defaultModels: Record<Exclude<Provider, "custom">, string> = {
-  openai: "gpt-6-luna",
+  openai: "gpt-6.2-sol",
   anthropic: "claude-haiku-5-5",
   google: "gemini-3.5-flash-lite",
   mistral: "mistral-large-latest",
@@ -9,7 +9,7 @@ export const defaultModels: Record<Exclude<Provider, "custom">, string> = {
   plataformia: "radiance",
 };
 
-export const OPENAI_OAUTH_DEFAULT_MODEL = "gpt-6-luna";
+export const OPENAI_OAUTH_DEFAULT_MODEL = "gpt-6.2-sol";
 
 export const providers: IProvider[] = [
   {

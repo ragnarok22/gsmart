@@ -328,7 +328,7 @@ test("hosted API-key and compatible hosted models use explicit API operations", 
   assert.deepEqual(
     requests.map((r) => r.body.model),
     [
-      "gpt-6-luna",
+      "gpt-6.2-sol",
       "accounts/fireworks/models/deepseek-v4p1-flash-1017",
       "radiance",
     ],
@@ -493,7 +493,7 @@ test("OAuth uses Codex streaming Responses with instructions, store:false, refre
   assert.equal(refreshes, 3);
   assert.deepEqual(
     requests.map((r) => r.body.model),
-    ["gpt-6-luna", "saved-codex", "explicit-codex"],
+    ["gpt-6.2-sol", "saved-codex", "explicit-codex"],
   );
   assert.deepEqual(
     requests.map((r) => r.body.reasoning),
