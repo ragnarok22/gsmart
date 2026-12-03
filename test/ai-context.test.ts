@@ -28,7 +28,7 @@ async function builder(
     "../src/utils/ai.ts",
     {
       "../src/utils/config.ts": {
-        default: { getKey: () => "fake", getModel: () => "" },
+        default: { getKey: () => "fake", getModel: () => "private-model" },
         validateApiKey: () => null,
       },
       ai: {

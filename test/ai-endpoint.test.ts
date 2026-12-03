@@ -311,7 +311,6 @@ test("hosted API-key and compatible hosted models use explicit API operations", 
   });
   for (const provider of ["openai", "fireworks", "plataformia"] as const) {
     config.setKey(provider, "sk-hosted-key-123456");
-    config.setModel(provider, `${provider}-saved`);
     const result = await new MockAI(provider, "").generateCommitMessage(
       "main",
       "diff",
@@ -328,8 +327,16 @@ test("hosted API-key and compatible hosted models use explicit API operations", 
   );
   assert.deepEqual(
     requests.map((r) => r.body.model),
-    ["openai-saved", "fireworks-saved", "plataformia-saved"],
+    [
+      "gpt-6-luna",
+      "accounts/fireworks/models/deepseek-v4p1-flash-1017",
+      "radiance",
+    ],
   );
+  assert.deepEqual(requests[0].body.reasoning, { effort: "low" });
+  assert.equal(requests[1].body.reasoning_effort, "none");
+  assert.equal(requests[1].body.max_tokens, 1024);
+  assert.equal(requests[2].body.reasoning_effort, undefined);
   assert.ok(
     requests.every((r) => r.authorization === "Bearer sk-hosted-key-123456"),
   );
@@ -486,7 +493,11 @@ test("OAuth uses Codex streaming Responses with instructions, store:false, refre
   assert.equal(refreshes, 3);
   assert.deepEqual(
     requests.map((r) => r.body.model),
-    ["gpt-5-codex", "saved-codex", "explicit-codex"],
+    ["gpt-6-luna", "saved-codex", "explicit-codex"],
+  );
+  assert.deepEqual(
+    requests.map((r) => r.body.reasoning),
+    [{ effort: "low" }, undefined, undefined],
   );
   for (const request of requests) {
     assert.equal(

@@ -68,6 +68,17 @@ test("automatic model budgets enforce the cap while retaining model-specific fal
   );
 });
 
+test("Luna and Haiku use the known-model automatic budget", () => {
+  for (const [provider, model, window] of [
+    ["openai", "gpt-6-luna", 872_000],
+    ["anthropic", "claude-haiku-5-5", 1_000_000],
+  ] as const) {
+    const budget = resolveContextBudget(provider, model);
+    assert.equal(budget.total, 32_768);
+    assert.equal(budget.modelWindow, window);
+  }
+});
+
 test("request accounting accepts an exact fit and rejects overflowing Unicode text", () => {
   const budget = resolveContextBudget("custom", "local");
   const system = "é".repeat(100);

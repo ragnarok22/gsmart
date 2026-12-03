@@ -643,6 +643,28 @@ export class AIBuilder {
     const delayFn =
       options?.delayFn ??
       ((ms: number) => delay(ms, undefined, { signal: options?.abortSignal }));
+    // Leave room for the answer in our short output budget. Use low effort for
+    // Luna because the Codex model catalog does not offer "none".
+    const isLuna =
+      this.provider === "openai" && context.modelId === "gpt-6-luna";
+    let reasoning: "low" | "none" | undefined;
+    if (isLuna) {
+      reasoning = "low";
+    } else if (
+      (this.provider === "anthropic" &&
+        context.modelId === "claude-haiku-5-5") ||
+      (this.provider === "fireworks" &&
+        context.modelId ===
+          "accounts/fireworks/models/deepseek-v4p1-flash-1017")
+    ) {
+      reasoning = "none";
+    }
+    const openaiOptions = {
+      // The SDK otherwise requests a detailed reasoning summary with low effort.
+      ...(isLuna ? { reasoningSummary: null } : {}),
+      // Codex requires store:false and top-level instructions.
+      ...(context.oauth ? { store: false, instructions: system } : {}),
+    };
     debugLog("ai", `timeout: ${timeoutMs}ms`);
 
     const stopTimer = debugTime("ai");
@@ -657,6 +679,10 @@ export class AIBuilder {
           model,
           prompt,
           maxOutputTokens: budget.output,
+          reasoning,
+          ...(isLuna || context.oauth
+            ? { providerOptions: { openai: openaiOptions } }
+            : {}),
           // The retry loop below owns backoff and diagnostics for both APIs.
           maxRetries: 0,
           timeout: { totalMs: timeoutMs },
@@ -664,11 +690,9 @@ export class AIBuilder {
         };
         let text: string;
         if (context.oauth) {
-          // The ChatGPT Codex endpoint requires streaming, store:false, and
-          // top-level instructions. Buffer the response for the CLI review UI.
+          // Codex requires streaming. Buffer the response for the CLI review UI.
           const result = streamText({
             ...request,
-            providerOptions: { openai: { store: false, instructions: system } },
             includeRawChunks: true,
             onError: () => {}, // Errors are classified below, without logging credentials.
           });

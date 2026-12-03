@@ -80,7 +80,7 @@ gsmart --dry-run
 gsmart --prompt "This fixes checkout retries after a payment timeout; reference SHOP-142."
 
 # Choose a configured provider and model for this run
-gsmart --provider anthropic --model claude-haiku-4-5-20251001
+gsmart --provider anthropic --model claude-haiku-5-5
 
 # Generate commit prose in another language
 gsmart --language es
@@ -148,7 +148,7 @@ Use `gsmart config` for the interactive menu, or save preferences directly:
 
 ```bash
 gsmart config --default-provider anthropic
-gsmart config --provider anthropic --model claude-haiku-4-5-20251001
+gsmart config --provider anthropic --model claude-haiku-5-5
 gsmart config --add-custom-prompt "Use imperative mood and directory names as scopes."
 gsmart config --show
 ```

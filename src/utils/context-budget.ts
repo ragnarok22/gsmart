@@ -19,8 +19,16 @@ export const DEFAULT_CONTEXT: Required<ContextSettings> = {
 // Exact IDs only: new/private models and mutable aliases use the fallback.
 // Deliberately cap our default below the advertised window to control cost.
 const MODEL_WINDOWS: Partial<Record<Provider, Record<string, number>>> = {
-  openai: { "gpt-4o": 128_000, "gpt-4o-mini": 128_000, "gpt-5-codex": 400_000 },
-  anthropic: { "claude-haiku-4-5-20251001": 200_000 },
+  openai: {
+    "gpt-4o": 128_000,
+    "gpt-4o-mini": 128_000,
+    "gpt-5-codex": 400_000,
+    "gpt-6-luna": 872_000, // Use the lower Codex maximum for both auth modes.
+  },
+  anthropic: {
+    "claude-haiku-4-5-20251001": 200_000,
+    "claude-haiku-5-5": 1_000_000,
+  },
   google: { "gemini-2.5-flash": 1_048_576, "gemini-2.5-pro": 1_048_576 },
 };
 

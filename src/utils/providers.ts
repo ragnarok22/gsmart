@@ -1,15 +1,15 @@
 import { IProvider, Provider } from "../definitions";
 
 export const defaultModels: Record<Exclude<Provider, "custom">, string> = {
-  openai: "gpt-5.6-luna",
-  anthropic: "claude-haiku-4-5-20251001",
+  openai: "gpt-6-luna",
+  anthropic: "claude-haiku-5-5",
   google: "gemini-3.5-flash-lite",
   mistral: "mistral-large-latest",
-  fireworks: "accounts/fireworks/models/deepseek-v4-flash",
+  fireworks: "accounts/fireworks/models/deepseek-v4p1-flash-1017",
   plataformia: "radiance",
 };
 
-export const OPENAI_OAUTH_DEFAULT_MODEL = "gpt-5-codex";
+export const OPENAI_OAUTH_DEFAULT_MODEL = "gpt-6-luna";
 
 export const providers: IProvider[] = [
   {

@@ -294,12 +294,12 @@ test("handles Error with empty message", async () => {
 
 test("each provider creates the correct model", async () => {
   const providerModels: Record<string, { model: string; baseURL?: string }> = {
-    openai: { model: "gpt-5.6-luna" },
-    anthropic: { model: "claude-haiku-4-5-20251001" },
+    openai: { model: "gpt-6-luna" },
+    anthropic: { model: "claude-haiku-5-5" },
     google: { model: "gemini-3.5-flash-lite" },
     mistral: { model: "mistral-large-latest" },
     fireworks: {
-      model: "accounts/fireworks/models/deepseek-v4-flash",
+      model: "accounts/fireworks/models/deepseek-v4p1-flash-1017",
       baseURL: "https://api.fireworks.ai/inference/v1",
     },
     plataformia: {
@@ -311,6 +311,7 @@ test("each provider creates the correct model", async () => {
   for (const [provider, expected] of Object.entries(providerModels)) {
     let capturedModelId = "";
     let capturedBaseURL: string | undefined;
+    let capturedReasoning: string | undefined;
     let savedModel = "";
 
     const createFake =
@@ -330,7 +331,10 @@ test("each provider creates the correct model", async () => {
       "@ai-sdk/google": { createGoogleGenerativeAI: createFake(false) },
       "@ai-sdk/mistral": { createMistral: createFake(false) },
       ai: {
-        generateText: async () => ({ text: "feat: test" }),
+        generateText: async ({ reasoning }: { reasoning?: string }) => {
+          capturedReasoning = reasoning;
+          return { text: "feat: test" };
+        },
       },
       "../src/utils/config.ts": {
         default: { getKey: () => "fake-key", getModel: () => savedModel },
@@ -346,6 +350,7 @@ test("each provider creates the correct model", async () => {
       expected.model,
       `${provider} should use model ${expected.model}`,
     );
+    if (provider === "anthropic") assert.equal(capturedReasoning, "none");
 
     if (expected.baseURL) {
       assert.equal(
@@ -357,6 +362,7 @@ test("each provider creates the correct model", async () => {
     savedModel = `${provider}-saved-model`;
     await builder.generateCommitMessage("main", "diff");
     assert.equal(capturedModelId, savedModel);
+    assert.equal(capturedReasoning, undefined);
     await builder.generateCommitMessage("main", "diff", {
       model: "invocation-model",
     });
@@ -425,7 +431,7 @@ test("OpenAI can authenticate with ChatGPT OAuth tokens", async () => {
     "ChatGPT-Account-ID": "account-id",
     originator: "gsmart_cli",
   });
-  assert.equal(capturedModelId, "gpt-5-codex");
+  assert.equal(capturedModelId, "gpt-6-luna");
   // Completed malformed candidates must reach the shared review validator so
   // users can edit them, just like completed non-streaming responses.
   for (response of ["", "   ", "```\nfeat: oauth\n```"])
@@ -764,7 +770,7 @@ test("changeProvider affects subsequent generateCommitMessage calls", async () =
 
   const builder = new AIBuilder("openai", "");
   await builder.generateCommitMessage("main", "diff");
-  assert.equal(capturedModelId, "gpt-5.6-luna");
+  assert.equal(capturedModelId, "gpt-6-luna");
 
   builder.changeProvider("google");
   await builder.generateCommitMessage("main", "diff");

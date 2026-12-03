@@ -91,7 +91,11 @@ test("plan accounting survives reduced/summarized context and reduction is visib
         : JSON.stringify({ commits: [commit("one", ["f1.h1"])] }),
     }));
     const plan = await app.ai.generateCommitPlan("main", diff, {
-      conventions: conventions({ summarize, maxSummaryRequests: 1 }),
+      conventions: conventions({
+        budgetTokens: 8192,
+        summarize,
+        maxSummaryRequests: 1,
+      }),
     });
     assert.ok(!("error" in plan), JSON.stringify(plan));
     assert.match(app.requests.at(-1)!.prompt, /"id":"f1.h1"/);
